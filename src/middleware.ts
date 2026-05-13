@@ -6,6 +6,12 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+  // If env vars are missing (e.g. not set in Vercel), skip auth and let the
+  // app handle it gracefully rather than crashing the middleware.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return NextResponse.next({ request })
+  }
+
   // Start with a plain NextResponse that passes the request through
   let supabaseResponse = NextResponse.next({ request })
 
